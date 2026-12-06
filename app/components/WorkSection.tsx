@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ExternalLink, Github, Search, X } from "lucide-react";
 import { PORTFOLIO_DATA } from "../data/portfolioData";
 import { ROLE_FOCUSES, type RoleFocus } from "../data/roleFocus";
@@ -33,22 +34,35 @@ function isRoleFocus(value: string): value is RoleFocus {
 }
 
 function ProjectCard({ project, isFocusMatch = false }: { project: CaseStudy; isFocusMatch?: boolean }) {
+  const isInProgress = project.status === "in-progress";
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-600 sm:p-6">
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.25 }}
+      className="group flex h-full flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-zinc-400 hover:shadow-lg dark:border-[#27272a] dark:bg-[#09090b] dark:hover:border-zinc-600 dark:hover:shadow-[0_12px_36px_-12px_rgba(34,211,238,0.14)] sm:p-6"
+    >
       {project.screenshots?.[0] && (
-        <Image
-          src={project.screenshots[0].src}
-          alt={project.screenshots[0].alt}
-          width={1440}
-          height={900}
-          sizes="(max-width: 768px) 100vw, 50vw"
-          loading="lazy"
-          className="mb-5 aspect-video w-full rounded-xl border border-zinc-200 object-cover dark:border-zinc-800"
-        />
+        <div className="mb-5 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <Image
+            src={project.screenshots[0].src}
+            alt={project.screenshots[0].alt}
+            width={1440}
+            height={900}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            loading="lazy"
+            className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
         {isFocusMatch && <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:text-zinc-200">Relevant to this view</span>}
-        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">{STATUS_LABELS[project.status]}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+          {isInProgress && <span className="size-1.5 animate-pulse rounded-full bg-cyan-500" aria-hidden="true" />}
+          {STATUS_LABELS[project.status]}
+        </span>
         {project.domains.map((domain) => <span key={domain} className="text-xs text-zinc-500 dark:text-zinc-400">{DOMAIN_FILTERS.find((item) => item.id === domain)?.label}</span>)}
       </div>
 
@@ -78,7 +92,7 @@ function ProjectCard({ project, isFocusMatch = false }: { project: CaseStudy; is
         {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">Live project <ExternalLink size={14} aria-hidden="true" /></a>}
         {project.figmaUrl && <a href={project.figmaUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">Design <ExternalLink size={14} aria-hidden="true" /></a>}
       </div>
-    </article>
+    </motion.article>
   );
 }
 
@@ -188,25 +202,25 @@ export default function WorkSection() {
             <p className="text-sm text-zinc-500" role="status" aria-live="polite">{filteredProjects.length} of {projects.length} projects</p>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:p-5">
+          <div className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-[#27272a] dark:bg-[#09090b] sm:p-5">
             <div className="grid gap-4 md:grid-cols-[minmax(220px,1fr)_190px_210px]">
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Search projects</span>
                 <span className="relative block">
                   <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
-                  <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Title or technology" className="min-h-11 w-full rounded-lg border border-zinc-300 bg-white py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-500 dark:border-zinc-700 dark:bg-black dark:text-white" />
+                  <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Title or technology" className="min-h-11 w-full rounded-lg border border-zinc-300 bg-white py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-500 dark:border-[#3f3f46] dark:bg-black dark:text-white" />
                 </span>
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Project status</span>
-                <select value={status} onChange={(event) => setStatus(event.target.value as ProjectStatus | "")} className="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-black dark:text-white">
+                <select value={status} onChange={(event) => setStatus(event.target.value as ProjectStatus | "")} className="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 dark:border-[#3f3f46] dark:bg-black dark:text-white">
                   <option value="">All statuses</option>
                   {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Technology</span>
-                <select value={technology} onChange={(event) => setTechnology(event.target.value)} className="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-black dark:text-white">
+                <select value={technology} onChange={(event) => setTechnology(event.target.value)} className="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 dark:border-[#3f3f46] dark:bg-black dark:text-white">
                   <option value="">All technologies</option>
                   {TECHNOLOGIES.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
@@ -226,9 +240,11 @@ export default function WorkSection() {
           </div>
 
           {filteredProjects.length > 0 ? (
-            <div className="mt-6 grid items-stretch gap-4 md:grid-cols-2">
-              {filteredProjects.map((project) => <ProjectCard key={project.slug} project={project} isFocusMatch={Boolean(focusDomain && project.domains.includes(focusDomain))} />)}
-            </div>
+            <motion.div layout className="mt-6 grid items-stretch gap-4 md:grid-cols-2">
+              <AnimatePresence mode="popLayout">
+                {filteredProjects.map((project) => <ProjectCard key={project.slug} project={project} isFocusMatch={Boolean(focusDomain && project.domains.includes(focusDomain))} />)}
+              </AnimatePresence>
+            </motion.div>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-700">
               <h4 className="font-semibold text-zinc-950 dark:text-white">No projects match these filters</h4>

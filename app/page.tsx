@@ -1,29 +1,27 @@
-import Header from "./components/Header";
-import HeroSection from "./components/HeroSection";
-import JourneyGame from "./components/JourneyGame";
-import AboutSection from "./components/AboutSection";
-import WorkSection from "./components/WorkSection";
-import ExperienceSection from "./components/ExperienceSection";
-import DesignWorkSection from "./components/DesignWorkSection";
-import SkillsSection from "./components/SkillsSection";
-import EducationSection from "./components/EducationSection";
-import ContactSection from "./components/ContactSection";
-import Footer from "./components/Footer";
+import dynamic from "next/dynamic";
+import { CONTENT } from "../content/content";
+import { fetchGitHubContributions } from "./lib/github";
+import HeroScene from "./components/HeroScene";
 
-export default function Home() {
+const CustomCursor = dynamic(() => import("./components/CustomCursor"), { ssr: false });
+const WorkGrid = dynamic(() => import("./components/WorkGrid"));
+const DesignerWhoCodes = dynamic(() => import("./components/DesignerWhoCodes"));
+const CodedTimeline = dynamic(() => import("./components/CodedTimeline"));
+const ContactSection = dynamic(() => import("./components/ContactSection"));
+
+export default async function Home() {
+  const graphData = await fetchGitHubContributions(
+    CONTENT.designerWhoCodes.githubUsername
+  );
+
   return (
-    <main className="bg-white dark:bg-black relative transition-colors duration-305">
-      <Header />
-      <HeroSection />
-      <JourneyGame />
-      <AboutSection />
-      <WorkSection />
-      <DesignWorkSection />
-      <ExperienceSection />
-      <SkillsSection />
-      <EducationSection />
+    <main className="relative bg-[var(--bg-canvas)] transition-colors duration-300">
+      <CustomCursor />
+      <HeroScene />
+      <WorkGrid />
+      <DesignerWhoCodes graphData={graphData} />
+      <CodedTimeline />
       <ContactSection />
-      <Footer />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { Download, Moon, Sun, Menu, X } from "lucide-react";
 
@@ -19,34 +19,41 @@ export default function Header() {
   const [activeSection, setActiveSection] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("dark");
   const pathname = usePathname();
   const router = useRouter();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 30, restDelta: 0.001 });
 
-  // Initialize theme from storage or system preference
+  // Initialize theme from storage (defaulting to dark to match Figma)
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialTheme = savedTheme || (prefersDark ? "dark" : "light");
-    
-    setTheme(initialTheme);
-    if (initialTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    const syncTheme = () => {
+      const savedTheme = localStorage.getItem("theme");
+      const initialTheme = savedTheme === "light" ? "light" : "dark";
+      setTheme(initialTheme);
+      if (initialTheme === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    };
+
+    syncTheme();
+    window.addEventListener("theme-change", syncTheme);
+    return () => window.removeEventListener("theme-change", syncTheme);
   }, []);
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
     localStorage.setItem("theme", newTheme);
-    
+
     if (newTheme === "dark") {
       document.documentElement.classList.add("dark");
     } else {
       document.documentElement.classList.remove("dark");
     }
+    window.dispatchEvent(new Event("theme-change"));
   };
 
   useEffect(() => {
@@ -132,13 +139,13 @@ export default function Header() {
           <div className="w-8 h-8 rounded-full bg-black dark:bg-white flex items-center justify-center flex-shrink-0 transition-colors">
             <span className="text-[10px] text-white dark:text-black font-black tracking-tighter uppercase">aks</span>
           </div>
-          <span className="font-extrabold text-sm sm:text-base text-black dark:text-white tracking-tight group-hover:opacity-85 transition-opacity">
+          <span className="whitespace-nowrap font-extrabold text-sm sm:text-base text-black dark:text-white tracking-tight group-hover:opacity-85 transition-opacity">
             Avanthika K S
           </span>
         </button>
 
         {/* Center Navigation Links */}
-        <nav aria-label="Main navigation" className="hidden xl:flex gap-2 items-center">
+        <nav aria-label="Main navigation" className="hidden xl:flex gap-1.5 items-center">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
             return (
@@ -146,20 +153,27 @@ export default function Header() {
                 key={link.id}
                 onClick={() => handleNav(link.id)}
                 aria-current={isActive ? "location" : undefined}
-                className={`font-semibold text-xs tracking-wider uppercase transition-all duration-200 cursor-pointer bg-transparent border-none px-4 py-2 rounded-full relative ${
+                className={`font-semibold text-xs tracking-wider uppercase transition-colors duration-200 cursor-pointer bg-transparent border-none px-4 py-2 rounded-full relative ${
                   isActive
-                    ? "bg-zinc-100 dark:bg-zinc-900 text-black dark:text-white font-extrabold"
-                    : "text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900/50"
+                    ? "text-black dark:text-white"
+                    : "text-zinc-500 dark:text-[#a1a1aa] hover:text-black dark:hover:text-white"
                 }`}
               >
-                {link.name}
+                {isActive && (
+                  <motion.span
+                    layoutId="activeNavPill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-zinc-200/80 dark:bg-[#18181b] border border-zinc-300/60 dark:border-zinc-800/80 -z-10"
+                  />
+                )}
+                <span className="relative z-10">{link.name}</span>
               </button>
             );
           })}
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {/* Theme Toggle Button */}
           <button
             onClick={toggleTheme}
@@ -172,7 +186,7 @@ export default function Header() {
           {/* Black/White Resume Button */}
           <a
             href="/resume"
-            className="bg-black dark:bg-white hover:bg-zinc-900 dark:hover:bg-zinc-100 text-white dark:text-black font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+            className="bg-black dark:bg-white hover:bg-zinc-900 dark:hover:bg-zinc-100 text-white dark:text-black font-bold text-xs tracking-wider uppercase px-3.5 sm:px-5 py-2.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm whitespace-nowrap"
           >
             <Download size={14} /> Resume
           </a>
@@ -200,7 +214,7 @@ export default function Header() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 right-0 bg-[#eaf4fc]/95 dark:bg-black/95 border-b border-sky-100 dark:border-zinc-900 xl:hidden overflow-hidden backdrop-blur-md"
+            className="absolute top-full left-0 right-0 z-50 bg-[#eaf4fc] dark:bg-zinc-950 border-b border-sky-200 dark:border-zinc-800 xl:hidden overflow-hidden shadow-xl"
           >
             <div className="flex flex-col py-4 px-6 gap-1.5">
               {NAV_LINKS.map((link) => {
@@ -224,6 +238,12 @@ export default function Header() {
           </motion.nav>
         )}
       </AnimatePresence>
+      {/* Scroll progress indicator */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="h-[2px] w-full origin-left bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-300 opacity-75"
+      />
     </motion.header>
   );
 }

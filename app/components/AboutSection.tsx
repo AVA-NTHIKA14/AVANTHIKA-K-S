@@ -10,15 +10,15 @@ export default function AboutSection() {
   const education = PORTFOLIO_DATA.education[0];
 
   return (
-    <section id="about-me" ref={ref} className="border-t border-zinc-100 bg-white py-20 transition-colors dark:border-zinc-900 dark:bg-black sm:py-24">
+    <section id="about-me" ref={ref} className="border-t border-zinc-100 bg-white py-16 transition-colors dark:border-[#18181b] dark:bg-black sm:py-20">
       <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.45 }}>
           <p className="text-xs font-semibold uppercase tracking-[.2em] text-zinc-500">About</p>
           <div className="mt-5 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
-            <div className="space-y-5 text-base leading-7 text-zinc-700 dark:text-zinc-300 sm:text-lg sm:leading-8">
+            <div className="space-y-5 text-base leading-7 text-zinc-700 dark:text-[#d4d4d8] sm:text-lg sm:leading-8">
               {PORTFOLIO_DATA.bio.map((paragraph) => <p key={paragraph} className="max-w-3xl">{paragraph}</p>)}
             </div>
-            <aside className="h-fit rounded-2xl border border-zinc-200 bg-zinc-50 p-5 dark:border-zinc-800 dark:bg-zinc-950 sm:p-6">
+            <aside className="h-fit rounded-2xl border border-zinc-200 bg-zinc-50 p-5 dark:border-[#27272a] dark:bg-[#09090b] sm:p-6">
               <h2 className="text-xs font-semibold uppercase tracking-[.16em] text-zinc-500">Education</h2>
               {education && <>
                 <p className="mt-3 font-semibold text-zinc-950 dark:text-white">{education.degree}</p>
