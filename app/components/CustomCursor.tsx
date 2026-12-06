@@ -1,89 +1,132 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
+type CursorMode = "default" | "interactive" | "text" | "hidden";
+
 export default function CustomCursor() {
-  const [hovered, setHovered] = useState(false);
+  const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [mode, setMode] = useState<CursorMode>("default");
 
-  // Position trackers
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-
-  // Smooth springs for the outer trailing circle
-  const springConfig = { damping: 40, stiffness: 400, mass: 0.4 };
-  const cursorXSpring = useSpring(cursorX, springConfig);
-  const cursorYSpring = useSpring(cursorY, springConfig);
+  const rawX = useMotionValue(-100);
+  const rawY = useMotionValue(-100);
+  const ringX = useSpring(rawX, { stiffness: 360, damping: 28, mass: 0.45 });
+  const ringY = useSpring(rawY, { stiffness: 360, damping: 28, mass: 0.45 });
 
   useEffect(() => {
-    // Show cursor only when mouse enters window
-    const handleMouseMove = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-      if (!visible) setVisible(true);
+    const finePointerMq = window.matchMedia("(pointer: fine)");
+    const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const updateAvailability = () => {
+      setEnabled(finePointerMq.matches && !reducedMotionMq.matches);
+    };
+    updateAvailability();
+
+    finePointerMq.addEventListener("change", updateAvailability);
+    reducedMotionMq.addEventListener("change", updateAvailability);
+    return () => {
+      finePointerMq.removeEventListener("change", updateAvailability);
+      reducedMotionMq.removeEventListener("change", updateAvailability);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const onMove = (e: MouseEvent) => {
+      rawX.set(e.clientX);
+      rawY.set(e.clientY);
+      setVisible(true);
+
+      const target = e.target as HTMLElement | null;
+      if (!target) {
+        setMode("default");
+        return;
+      }
+
+      if (target.closest('input, textarea, select, [contenteditable="true"]')) {
+        setMode("hidden");
+        return;
+      }
+
+      if (target.closest('[data-cursor="subtle"]')) {
+        setMode("text");
+        return;
+      }
+
+      if (target.closest('a, button, [role="button"]')) {
+        setMode("interactive");
+        return;
+      }
+
+      if (target.closest("p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, figcaption")) {
+        setMode("text");
+        return;
+      }
+
+      setMode("default");
     };
 
-    const handleMouseLeave = () => {
-      setVisible(false);
-    };
+    const onLeave = () => setVisible(false);
+    const onEnter = () => setVisible(true);
 
-    window.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseleave", handleMouseLeave);
-
-    // Setup hover listeners for interactive elements
-    const addHoverListeners = () => {
-      const targets = document.querySelectorAll(
-        "a, button, input, textarea, [role='button'], .cursor-pointer"
-      );
-      targets.forEach((el) => {
-        el.addEventListener("mouseenter", () => setHovered(true));
-        el.addEventListener("mouseleave", () => setHovered(false));
-      });
-    };
-
-    // Run initial listeners and attach observer to handle dynamically loaded page items
-    addHoverListeners();
-    const observer = new MutationObserver(addHoverListeners);
-    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("mousemove", onMove, { passive: true });
+    document.addEventListener("mouseleave", onLeave);
+    document.addEventListener("mouseenter", onEnter);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      observer.disconnect();
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("mouseenter", onEnter);
     };
-  }, [cursorX, cursorY, visible]);
+  }, [enabled, rawX, rawY]);
 
-  if (!visible) return null;
+  if (!enabled || !visible || mode === "hidden") {
+    return null;
+  }
+
+  const ringSize = mode === "interactive" ? 34 : mode === "text" ? 14 : 24;
+  const ringOpacity = mode === "text" ? 0 : mode === "interactive" ? 0.8 : 0.4;
+  const dotSize = mode === "text" ? 4 : mode === "interactive" ? 5 : 6;
 
   return (
-    <>
-      {/* 1. Inner Pointer Dot */}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999] hidden md:block">
+      {/* Hollow outer ring (never fills behind card labels) */}
       <motion.div
-        className="fixed top-0 left-0 w-2 h-2 bg-white rounded-full pointer-events-none z-[99999] mix-blend-difference hidden md:block"
         style={{
-          x: cursorX,
-          y: cursorY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-      />
-
-      {/* 2. Outer Trailing Circle */}
-      <motion.div
-        className="fixed top-0 left-0 border border-white rounded-full pointer-events-none z-[99998] mix-blend-difference hidden md:block"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
+          x: ringX,
+          y: ringY,
           translateX: "-50%",
           translateY: "-50%",
         }}
         animate={{
-          width: hovered ? 44 : 24,
-          height: hovered ? 44 : 24,
-          backgroundColor: hovered ? "rgba(255, 255, 255, 0.1)" : "rgba(255, 255, 255, 0)",
+          width: ringSize,
+          height: ringSize,
+          opacity: ringOpacity,
+          borderColor:
+            mode === "interactive" ? "var(--accent-primary)" : "var(--text-primary)",
         }}
-        transition={{ type: "tween", ease: "backOut", duration: 0.25 }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
+        className="fixed left-0 top-0 rounded-full border border-solid bg-transparent"
       />
-    </>
+      {/* Precision center dot */}
+      <motion.div
+        style={{
+          x: rawX,
+          y: rawY,
+          translateX: "-50%",
+          translateY: "-50%",
+        }}
+        animate={{
+          width: dotSize,
+          height: dotSize,
+          opacity: mode === "text" ? 0.55 : 0.9,
+        }}
+        transition={{ duration: 0.12 }}
+        className="fixed left-0 top-0 rounded-full bg-[var(--accent-primary)]"
+      />
+    </div>
   );
 }

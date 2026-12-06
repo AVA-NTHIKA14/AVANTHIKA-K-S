@@ -1,3 +1,5 @@
+@import "./tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -12,9 +14,11 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
-  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-feature-settings: "ss01" on;
   text-rendering: optimizeLegibility;
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
 }
 
 html {
@@ -23,26 +27,13 @@ html {
 }
 
 body {
-  font-size: 16px;
+  font-size: var(--text-base);
   line-height: 1.6;
   letter-spacing: -0.01em;
 }
 
-/* Light theme page canvas: keep the page surfaces soft blue and cards white. */
-html:not(.dark) body,
-html:not(.dark) main,
-html:not(.dark) main > section,
-html:not(.dark) main > footer {
-  background-color: #eaf4fc !important;
-}
-
-.text-xs {
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
-
 .font-mono {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 
 button,
@@ -58,7 +49,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #71717a;
+  outline: 3px solid var(--accent-primary);
   outline-offset: 3px;
 }
 
@@ -67,8 +58,53 @@ section[id] {
 }
 
 ::selection {
-  color: #18181b;
-  background: #d4d4d8;
+  color: var(--bg-canvas);
+  background: var(--text-primary);
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: var(--space-2);
+  z-index: 1000;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top var(--duration-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* Animated underline utility (transform-only) */
+.animated-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.animated-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-ui) var(--ease-out);
+}
+
+.animated-underline:hover::after,
+.animated-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -85,40 +121,12 @@ section[id] {
 ::-webkit-scrollbar {
   width: 4px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #eaf4fc;
+  background: var(--bg-canvas);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #e4e4e7;
+  background: var(--border-subtle);
   border-radius: 2px;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Film grain noise overlay (Ragam '23 Vibe) */
-.noise-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  content: "";
-  opacity: 0.025;
-  pointer-events: none;
-  z-index: 9999;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-/* Skills section fallback if motion observer fails to trigger reveal. */
-#skills.skills-fallback-visible [data-skill-reveal] {
-  opacity: 1 !important;
-  transform: none !important;
-  visibility: visible !important;
-  transition: none !important;
 }

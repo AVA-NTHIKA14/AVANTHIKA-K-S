@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ArrowLeft, Download, ExternalLink, Printer } from "lucide-react";
-import Header from "../components/Header";
 import { PORTFOLIO_DATA } from "../data/portfolioData";
 
 const pdfResume = PORTFOLIO_DATA.resumes.find((resume) => resume.format === "pdf");
@@ -10,8 +9,7 @@ const downloadableResumes = PORTFOLIO_DATA.resumes;
 
 export default function ResumePage() {
   return (
-    <main className="min-h-screen bg-zinc-50 px-4 pb-8 pt-28 text-left text-zinc-800 dark:bg-black dark:text-zinc-200 sm:px-6 sm:pb-12 sm:pt-32">
-      <Header />
+    <main className="min-h-screen bg-[var(--bg-canvas)] px-4 pb-12 pt-28 text-left text-[var(--text-secondary)] sm:px-6 sm:pt-32">
       <div className="mx-auto max-w-[1000px]">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"><ArrowLeft size={16} aria-hidden="true" /> Back to portfolio</Link>

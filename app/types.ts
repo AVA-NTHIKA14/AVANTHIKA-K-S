@@ -51,6 +51,7 @@ export interface CaseStudy {
   liveUrl?: string;
   figmaUrl?: string;
   coverImage?: string;
+  videoUrl?: string;
   gallery?: string[];
   screenshots?: ProjectScreenshot[];
   problem?: string;
